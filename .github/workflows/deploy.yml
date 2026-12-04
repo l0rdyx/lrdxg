@@ -1,0 +1,51 @@
+# Собирает сайт и выкладывает dist/ на свой сервер (Caddy раздаёт /var/www/lrdxg).
+# Секреты репозитория (Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST        — IP сервера
+#   DEPLOY_SSH_KEY     — приватный ключ пользователя deploy (ключ ограничен rrsync: может только писать в /var/www/lrdxg)
+#   DEPLOY_KNOWN_HOSTS — строка known_hosts сервера (защита от подмены сервера)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Upload to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -rlptz --delete --delay-updates --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
+            dist/ "deploy@${DEPLOY_HOST}:./"
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
