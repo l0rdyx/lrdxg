@@ -1,8 +1,10 @@
-Hi, I'm **lrdxg** — a photographer. Write a few lines about yourself here: what you shoot, where you're based, what gear you use (or don't care about).
+Hi, I'm **Gleb** — I shoot street photography under the name lrdxg.
 
-This text lives in `src/content/about.md`. Edit it like any Markdown file.
+I'm based in Sweden and spend most of my free time walking cities with a camera: chance encounters, light on concrete, people caught between two moments. No staging, no setups — just what the street gives.
+
+Everything here is shot on a **Canon EOS R50**.
 
 ## Contact
 
-- Instagram — [@lrdxg](https://instagram.com/lrdxg)
-- Email — hello@example.com
+- Instagram — [@lrdxg.photo](https://instagram.com/lrdxg.photo)
+- Email — [gleb.krasnopolinx@gmail.com](mailto:gleb.krasnopolinx@gmail.com)
